@@ -1,0 +1,12 @@
+{
+  "_label": "SAMPLE adjuster tags (made up) on real public-domain photos. Quantities are illustrative, not a real claim.",
+  "title": "SAMPLE: Auto hail claim",
+  "kind": "auto",
+  "photos": ["hail-car-missouri-2001.jpg", "hail-damage-car-cc0.jpg", "fema-44376-truck-windshield-hail-ok.jpg"],
+  "tags": [
+    {"photo": "hail-car-missouri-2001.jpg", "code": "AUTO-ROOF", "quantity": 1, "severity": "severe", "note": "Dense dents across roof panel"},
+    {"photo": "hail-car-missouri-2001.jpg", "code": "AUTO-PDR", "quantity": 35, "severity": "moderate", "note": "Hood dents, count is an eyeball estimate"},
+    {"photo": "hail-damage-car-cc0.jpg", "code": "AUTO-PANEL", "quantity": 2, "severity": "moderate"},
+    {"photo": "fema-44376-truck-windshield-hail-ok.jpg", "code": "AUTO-WSHLD", "quantity": 1, "severity": "severe", "measured": true, "note": "Cracked through; replace"}
+  ]
+}

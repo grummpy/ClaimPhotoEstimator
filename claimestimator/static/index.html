@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claim Photo Estimator</title><link rel="icon" href="/assets/icon.png">
+<style>
+:root{--ink:#221246;--accent:#6b3fb0;--bg:#f5f2fb;--card:#fff;--gold:#ffc43d}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:14px;align-items:center;padding:14px 22px;background:var(--ink);color:#fff}header img{width:44px;height:44px}
+header h1{font-size:20px;margin:0}header p{margin:0;opacity:.8;font-size:13px}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:16px;max-width:1300px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}button.ghost{background:#ece6f7;color:var(--ink)}
+input,select{padding:5px;border:1px solid #d6cdea;border-radius:6px}.claim{padding:8px;border-radius:6px;cursor:pointer;margin:4px 0;background:#f6f3fc}
+.claim.sel{background:#e3d8f8;font-weight:600}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ph img{width:100%;border-radius:8px;max-height:220px;object-fit:cover}.issue{color:#a33;font-size:12px}.meta{font-size:12px;color:#6b5e85}
+.q{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;color:#fff}.tagrow{display:grid;grid-template-columns:1fr 70px 90px 60px 22px;gap:4px;margin:4px 0;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eee;padding:5px;text-align:right}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.draft{background:var(--gold);padding:3px 8px;border-radius:6px;font-weight:700;font-size:12px}.err{color:#c62828;font-weight:700}
+</style></head><body>
+<header><img src="/assets/icon.png" alt=""><div><h1>Claim Photo Estimator</h1><p>Phone photos of storm or auto damage in, draft line-item estimate with confidence ranges out, for adjusters to review.</p></div></header>
+<div class="layout">
+<aside>
+ <div class="card"><b>Claims</b><div id="claims"></div>
+  <p><input id="newtitle" placeholder="New claim title" style="width:100%"></p>
+  <p><select id="newkind"><option value="property">Property</option><option value="auto">Auto</option></select> <button onclick="newClaim()">Create</button></p>
+  <p class="meta">Demo with real public-domain photos and SAMPLE tags:</p>
+  <button class="ghost" onclick="demo('auto-hail')">Auto hail demo</button> <button class="ghost" onclick="demo('roof-storm')">Roof storm demo</button>
+ </div>
+ <div class="card meta" id="pricelabel"></div>
+</aside>
+<section id="main"><div class="card">Create a claim or open a demo to start.</div></section>
+</div>
+<script>
+let catalog=[],claim=null,vision=false;
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+async function init(){
+  const c=await api('/api/catalog');catalog=c.items;document.getElementById('pricelabel').textContent=c.label;
+  vision=(await api('/api/health')).vision; listClaims();
+}
+async function listClaims(){
+  const j=await api('/api/claims');
+  document.getElementById('claims').innerHTML=j.claims.map(c=>`<div class="claim ${claim&&claim.id===c.id?'sel':''}" onclick="openClaim('${c.id}')">${esc(c.title)}<div class="meta">${c.photos} photos · ${c.tags} items</div></div>`).join('')||'<p class="meta">No claims yet.</p>';
+}
+async function newClaim(){claim=await api('/api/claims',{title:document.getElementById('newtitle').value,kind:document.getElementById('newkind').value});render();listClaims()}
+async function demo(n){claim=await api('/api/demo',{name:n});render();listClaims()}
+async function openClaim(id){claim=await api('/api/claim?id='+id);render();listClaims()}
+async function upload(files){
+  for(const f of files){const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+    try{claim=await api('/api/claim/photo',{id:claim.id,name:f.name,b64:btoa(s)})}catch(e){alert(e.message)}}
+  render();listClaims();
+}
+function opts(sel){return catalog.map(i=>`<option value="${i.code}" ${i.code===sel?'selected':''}>${i.group}: ${esc(i.name)} (${i.unit})</option>`).join('')}
+function addTag(photo){claim.tags.push({photo,code:catalog[0].code,quantity:1,severity:'moderate',measured:false,note:''});render()}
+function upd(i,k,v){claim.tags[i][k]=k==='quantity'?Number(v):k==='measured'?v:v}
+function del(i){claim.tags.splice(i,1);render()}
+async function suggest(photo){
+  try{const j=await api('/api/claim/suggest',{id:claim.id,photo});
+    if(!j.suggestions.length){alert('No listed damage suggested for this photo.');return}
+    for(const s of j.suggestions){if(confirm(`Add suggestion: ${s.code} × ${s.quantity} (${s.severity})? ${s.note}`))claim.tags.push({photo,...s,measured:false})}
+    render();
+  }catch(e){alert(e.message)}
+}
+async function estimate(){
+  try{await api('/api/claim/tags',{id:claim.id,tags:claim.tags});
+  const st={overhead_pct:+document.getElementById('ovh').value,profit_pct:+document.getElementById('prf').value,material_tax_pct:+document.getElementById('tax').value,deductible:+document.getElementById('ded').value};
+  claim=await api('/api/claim/estimate',{id:claim.id,settings:st});render();listClaims()}catch(e){document.getElementById('estmsg').innerHTML=`<span class="err">${esc(e.message)}</span>`}
+}
+function qcolor(q){return q>=0.85?'#1f7a3f':q>=0.6?'#b7791f':'#c62828'}
+function render(){
+  const c=claim; let h=`<div class="card"><h2 style="margin:0">${esc(c.title)} <span class="draft">DRAFT, FOR ADJUSTER REVIEW</span></h2><div class="meta">Claim ${c.id} · ${esc(c.kind)} · created ${esc(c.created)}</div>
+  <p>Add photos: <input type="file" multiple accept="image/*" onchange="upload(this.files)"></p></div>`;
+  if(c.duplicates&&c.duplicates.length)h+=`<div class="card issue">Possible duplicate photos: ${c.duplicates.map(d=>esc(d[0])+' ≈ '+esc(d[1])).join('; ')}</div>`;
+  h+='<div class="photos">';
+  for(const [name,p] of Object.entries(c.photos)){
+    h+=`<div class="card ph"><img src="/api/photo?id=${c.id}&name=${encodeURIComponent(name)}"><b>${esc(name)}</b> <span class="q" style="background:${qcolor(p.quality)}">quality ${p.quality.toFixed(2)}</span>
+    <div class="meta">${p.width}×${p.height} · taken ${esc(p.taken||'unknown')} · ${esc(p.camera||'camera unknown')}${p.has_gps?' · GPS':''}</div>`+p.issues.map(i=>`<div class="issue">• ${esc(i)}</div>`).join('');
+    c.tags.forEach((t,i)=>{if(t.photo!==name)return;h+=`<div class="tagrow"><select onchange="upd(${i},'code',this.value)">${opts(t.code)}</select><input type="number" step="any" value="${t.quantity}" onchange="upd(${i},'quantity',this.value)"><select onchange="upd(${i},'severity',this.value)">${['minor','moderate','severe'].map(s=>`<option ${s===t.severity?'selected':''}>${s}</option>`).join('')}</select><label class="meta"><input type="checkbox" ${t.measured?'checked':''} onchange="upd(${i},'measured',this.checked)">measured</label><a href="#" onclick="del(${i});return false">✕</a></div>`});
+    h+=`<button class="ghost" onclick="addTag('${esc(name)}')">+ Damage item</button> `+(vision?`<button class="ghost" onclick="suggest('${esc(name)}')">Suggest with vision model</button>`:'')+'</div>';
+  }
+  h+='</div>';
+  h+=`<div class="card"><b>Estimate settings</b> Overhead % <input id="ovh" size="3" value="${c.estimate?c.estimate.settings.overhead_pct:10}"> Profit % <input id="prf" size="3" value="${c.estimate?c.estimate.settings.profit_pct:10}"> Material tax % <input id="tax" size="3" value="${c.estimate?c.estimate.settings.material_tax_pct:6}"> Deductible $ <input id="ded" size="6" value="${c.estimate?c.estimate.settings.deductible:0}">
+   <button onclick="estimate()">Build estimate</button> ${c.estimate?`<button class="ghost" onclick="window.open('/api/claim/report?id=${c.id}')">Printable report</button>`:''} <span id="estmsg"></span></div>`;
+  if(c.estimate){const e=c.estimate,t=e.totals_with_overhead_profit_tax,n=e.net_of_deductible,m=v=>'$'+Math.round(v).toLocaleString();
+    h+=`<div class="card"><h3 style="margin-top:0">Draft estimate</h3><table><tr><th>Code</th><th>Item</th><th>Qty</th><th>Qty range</th><th>Low P10</th><th>Likely P50</th><th>High P90</th><th>Confidence</th></tr>`+
+    e.lines.map(l=>`<tr><td>${l.code}</td><td>${esc(l.name)}<div class="meta">${esc(l.notes.join('; '))}</div></td><td>${l.quantity} ${l.unit}</td><td>${l.qty_low}–${l.qty_high}</td><td>${m(l.p10)}</td><td>${m(l.p50)}</td><td>${m(l.p90)}</td><td>${l.confidence}</td></tr>`).join('')+
+    `<tr><th></th><th>Total incl. O&amp;P and tax</th><th></th><th></th><th>${m(t.p10)}</th><th>${m(t.p50)}</th><th>${m(t.p90)}</th><th></th></tr><tr><th></th><th>Net of deductible</th><th></th><th></th><th>${m(n.p10)}</th><th>${m(n.p50)}</th><th>${m(n.p90)}</th><th></th></tr></table><p class="meta">${esc(e.method)}</p></div>`;}
+  document.getElementById('main').innerHTML=h;
+}
+init();
+</script></body></html>

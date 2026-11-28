@@ -1,0 +1,13 @@
+{
+  "_label": "SAMPLE adjuster tags (made up) on real public-domain photos. Quantities are illustrative, not a real claim.",
+  "title": "SAMPLE: Roof wind/hail claim",
+  "kind": "property",
+  "photos": ["missing-shingles-37056495476.jpg", "fema-44372-hail-damaged-roof-ok.jpg"],
+  "tags": [
+    {"photo": "missing-shingles-37056495476.jpg", "code": "RFG-SHGL", "quantity": 4, "severity": "moderate", "note": "Missing tabs on two slopes"},
+    {"photo": "missing-shingles-37056495476.jpg", "code": "RFG-FELT", "quantity": 4, "severity": "moderate"},
+    {"photo": "fema-44372-hail-damaged-roof-ok.jpg", "code": "RFG-SHGL", "quantity": 18, "severity": "severe", "measured": true, "note": "Measured by drone: 18 SQ"},
+    {"photo": "fema-44372-hail-damaged-roof-ok.jpg", "code": "RFG-RIDGE", "quantity": 60, "severity": "moderate"},
+    {"photo": "fema-44372-hail-damaged-roof-ok.jpg", "code": "RFG-DRIP", "quantity": 180, "severity": "minor", "measured": true}
+  ]
+}

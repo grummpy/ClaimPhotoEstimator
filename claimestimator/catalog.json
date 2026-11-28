@@ -1,0 +1,26 @@
+{
+  "_label": "SAMPLE price ranges for demonstration only. They are rough placeholders, not a real price list. Replace them with your company's regional price list (for example an Xactimate, CCC or Mitchell export) before using estimates for anything real.",
+  "currency": "USD",
+  "items": [
+    {"code": "RFG-SHGL", "group": "Roof", "name": "Remove and replace laminated asphalt shingles", "unit": "SQ", "unit_note": "1 square = 100 sq ft", "low": 380, "high": 620, "material_share": 0.45},
+    {"code": "RFG-FELT", "group": "Roof", "name": "Synthetic underlayment", "unit": "SQ", "low": 25, "high": 55, "material_share": 0.6},
+    {"code": "RFG-RIDGE", "group": "Roof", "name": "Ridge cap shingles", "unit": "LF", "low": 6, "high": 12, "material_share": 0.5},
+    {"code": "RFG-DRIP", "group": "Roof", "name": "Drip edge", "unit": "LF", "low": 3, "high": 6, "material_share": 0.5},
+    {"code": "RFG-TARP", "group": "Roof", "name": "Emergency tarp (temporary repair)", "unit": "SQ", "low": 40, "high": 110, "material_share": 0.3},
+    {"code": "GTR-ALUM", "group": "Exterior", "name": "Seamless aluminum gutter", "unit": "LF", "low": 8, "high": 16, "material_share": 0.5},
+    {"code": "SDG-VINYL", "group": "Exterior", "name": "Remove and replace vinyl siding", "unit": "SF", "low": 5, "high": 10, "material_share": 0.45},
+    {"code": "WDW-VINYL", "group": "Exterior", "name": "Replace vinyl window (double hung)", "unit": "EA", "low": 450, "high": 1100, "material_share": 0.6},
+    {"code": "FNC-WOOD", "group": "Exterior", "name": "Wood privacy fence, 6 ft", "unit": "LF", "low": 28, "high": 55, "material_share": 0.5},
+    {"code": "DRY-PATCH", "group": "Interior", "name": "Drywall remove/replace, tape and finish", "unit": "SF", "low": 3.5, "high": 7, "material_share": 0.3},
+    {"code": "PNT-WALL", "group": "Interior", "name": "Paint walls/ceiling, 2 coats", "unit": "SF", "low": 1.2, "high": 2.8, "material_share": 0.25},
+    {"code": "FLR-LVP", "group": "Interior", "name": "Luxury vinyl plank flooring", "unit": "SF", "low": 5, "high": 11, "material_share": 0.55},
+    {"code": "WTR-DRY", "group": "Interior", "name": "Water extraction and drying equipment (per day)", "unit": "DAY", "low": 120, "high": 300, "material_share": 0.0},
+    {"code": "AUTO-PDR", "group": "Auto", "name": "Paintless dent repair (per dent, small)", "unit": "EA", "low": 30, "high": 75, "material_share": 0.0},
+    {"code": "AUTO-PANEL", "group": "Auto", "name": "Repair and refinish one body panel", "unit": "EA", "low": 350, "high": 900, "material_share": 0.3},
+    {"code": "AUTO-BUMPER", "group": "Auto", "name": "Replace and refinish bumper cover", "unit": "EA", "low": 600, "high": 1500, "material_share": 0.55},
+    {"code": "AUTO-HOOD", "group": "Auto", "name": "Replace and refinish hood", "unit": "EA", "low": 800, "high": 1900, "material_share": 0.55},
+    {"code": "AUTO-ROOF", "group": "Auto", "name": "Roof panel hail repair (PDR, heavy)", "unit": "EA", "low": 900, "high": 2600, "material_share": 0.0},
+    {"code": "AUTO-WSHLD", "group": "Auto", "name": "Replace windshield (with ADAS calibration if equipped)", "unit": "EA", "low": 350, "high": 1400, "material_share": 0.7},
+    {"code": "AUTO-LAMP", "group": "Auto", "name": "Replace headlamp assembly", "unit": "EA", "low": 250, "high": 1200, "material_share": 0.8}
+  ]
+}

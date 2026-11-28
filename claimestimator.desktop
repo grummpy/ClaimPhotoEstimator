@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claim Photo Estimator
+Comment=Draft repair estimates from damage photos, for adjuster review
+Exec=sh -c 'cd "$(dirname "%k")" && ./launch.sh'
+Icon=assets/icon.png
+Terminal=true
+Categories=Utility;
